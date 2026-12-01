@@ -1,31 +1,18 @@
-{% extends 'accounts/base.html' %}
-{% block title %}My Profile{% endblock %}
+{% extends "accounts/base.html" %}
+
+{% block title %}Profile - AutoLog{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center mb-5">
-    <div class="col-md-7">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <h3 class="card-title mb-4 fw-bold">Manage Profile</h3>
-                
-                <!-- Display current profile photo if available -->
-                <div class="text-center mb-4">
-                    {% if request.user.profile_photo %}
-                        <img src="{{ request.user.profile_photo.url }}" alt="Profile Photo" class="rounded-circle shadow-sm" width="120" height="120" style="object-fit: cover;">
-                    {% else %}
-                        <div class="bg-secondary text-white rounded-circle d-inline-flex align-items-center justify-content-center shadow-sm" style="width: 120px; height: 120px; font-size: 2.5rem;">
-                            {{ request.user.username|make_list|first|upper }}
-                        </div>
-                    {% endif %}
-                    <h5 class="mt-2 mb-0">{{ request.user.username }}</h5>
-                    <span class="badge bg-secondary">{{ request.user.get_role_display }}</span>
-                </div>
-
-                <form method="post" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button type="submit" class="btn btn-primary w-100 py-2 mt-3">Save Changes</button>
-                </form>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h4 mb-3">Account Profile</h2>
+                <p class="mb-2"><strong>Username:</strong> {{ profile_user.username }}</p>
+                <p class="mb-2"><strong>Email:</strong> {{ profile_user.email|default:"-" }}</p>
+                <p class="mb-2"><strong>Role:</strong> {{ profile_user.get_role_display|default:profile_user.role }}</p>
+                <p class="mb-3"><strong>Contact Number:</strong> {{ profile_user.contact_number|default:"-" }}</p>
+                <a href="{% url 'vehicles:vehicle_list' %}" class="btn btn-primary btn-sm">Back to Vehicles</a>
             </div>
         </div>
     </div>

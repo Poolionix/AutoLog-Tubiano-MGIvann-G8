@@ -1,18 +1,12 @@
 from django.urls import path
-from .views import (
-    register_view,
-    CustomLoginView,
-    CustomLogoutView,
-    admin_dashboard,
-    owner_dashboard,
-    profile_view,
-)
+from . import views
 
 urlpatterns = [
-    path('register/', register_view, name='register'),
-    path('login/', CustomLoginView.as_view(), name='login'),
-    path('logout/', CustomLogoutView.as_view(), name='logout'),
-    path('admin-dashboard/', admin_dashboard, name='admin_dashboard'),
-    path('owner-dashboard/', owner_dashboard, name='owner_dashboard'),
-    path('profile/', profile_view, name='profile'),
+    path("login/", views.login_view, name="login"),
+    path("register/", views.register_view, name="register"),
+    path("logout/", views.logout_view, name="logout"),
+    path("dashboard/", views.dashboard_view, name="dashboard"),
+    path("dashboard/owner/", views.owner_dashboard_view, name="owner_dashboard"),
+    path("dashboard/admin/", views.admin_dashboard_view, name="admin_dashboard"),
+    path("profile/", views.profile_view, name="profile"),
 ]
