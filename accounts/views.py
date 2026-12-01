@@ -1,9 +1,16 @@
-from django.contrib.auth import login, logout
+from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 
 from .forms import CustomUserCreationForm
+
+User = get_user_model()
+
+
+def _is_admin(user):
+    return user.is_authenticated and (user.role == "admin" or user.is_superuser)
 
 
 def login_view(request):
@@ -38,17 +45,22 @@ def logout_view(request):
 
 @login_required
 def dashboard_view(request):
-    return redirect("vehicles:vehicle_list")
+    if _is_admin(request.user):
+        return redirect("admin_dashboard")
+    return redirect("owner_dashboard")
 
 
 @login_required
 def owner_dashboard_view(request):
-    return redirect("vehicles:vehicle_list")
+    return render(request, "accounts/owner_dashboard.html")
 
 
 @login_required
 def admin_dashboard_view(request):
-    return redirect("vehicles:vehicle_list")
+    if not _is_admin(request.user):
+        raise PermissionDenied("You do not have permission to access the admin dashboard.")
+    users = User.objects.order_by("-date_joined")
+    return render(request, "accounts/admin_dashboard.html", {"users": users})
 
 
 @login_required
