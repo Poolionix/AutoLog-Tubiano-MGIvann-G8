@@ -1,0 +1,24 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Delete {{ vehicle.plate_number }} - AutoLog{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="text-danger mb-3">Confirm Vehicle Deletion</h4>
+                <p>
+                    Are you sure you want to delete vehicle
+                    <strong>{{ vehicle.plate_number }}</strong> ({{ vehicle.make }} {{ vehicle.model_name }}, {{ vehicle.year }})?
+                </p>
+                <form method="post" class="d-flex justify-content-end gap-2 mt-4">
+                    {% csrf_token %}
+                    <a href="{% url 'vehicles:vehicle_detail' vehicle.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
