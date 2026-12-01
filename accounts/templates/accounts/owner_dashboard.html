@@ -1,0 +1,18 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Vehicle Owner Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="p-5 mb-4 bg-white rounded-3 shadow-sm border">
+            <div class="container-fluid py-2">
+                <h1 class="display-5 fw-bold">Welcome back, {{ request.user.username }}!</h1>
+                <p class="col-md-8 fs-4 text-muted">Vehicle Owner Dashboard</p>
+                <hr class="my-4">
+                <p>Manage your registered vehicles, track fuel expenses, maintenance logs, and document renewals here.</p>
+                <a href="{% url 'profile' %}" class="btn btn-dark btn-lg">Update My Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
