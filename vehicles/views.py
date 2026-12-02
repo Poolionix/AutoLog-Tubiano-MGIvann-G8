@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -58,11 +59,13 @@ def vehicle_create(request):
     if request.method == "POST":
         form = VehicleForm(request.POST)
         if form.is_valid():
-            vehicle = form.save(commit=False)
-            vehicle.owner = request.user
-            vehicle.save()
+            with transaction.atomic():
+                vehicle = form.save(commit=False)
+                vehicle.owner = request.user
+                vehicle.save()
             messages.success(request, f"Vehicle {vehicle.plate_number} added successfully.")
             return redirect("vehicles:vehicle_detail", pk=vehicle.pk)
+        messages.error(request, "Please correct the errors below.")
     else:
         form = VehicleForm()
 
@@ -82,9 +85,11 @@ def vehicle_update(request, pk):
     if request.method == "POST":
         form = VehicleForm(request.POST, instance=vehicle)
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
             messages.success(request, f"Vehicle {vehicle.plate_number} updated successfully.")
             return redirect("vehicles:vehicle_detail", pk=vehicle.pk)
+        messages.error(request, "Please correct the errors below.")
     else:
         form = VehicleForm(instance=vehicle)
 
@@ -107,8 +112,9 @@ def vehicle_delete(request, pk):
         raise PermissionDenied("You do not have permission to delete this vehicle.")
 
     if request.method == "POST":
-        plate = vehicle.plate_number
-        vehicle.delete()
+        with transaction.atomic():
+            plate = vehicle.plate_number
+            vehicle.delete()
         messages.success(request, f"Vehicle {plate} deleted.")
         return redirect("vehicles:vehicle_list")
 
