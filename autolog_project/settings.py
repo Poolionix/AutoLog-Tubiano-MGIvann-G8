@@ -24,12 +24,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-#z@#khk6s*pjpyhs4bp-ufe!&o6l-_z2%26wksq^sj1$ysuu-e'
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "django-insecure-dev-only-change-in-production",
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -60,7 +67,7 @@ ROOT_URLCONF = 'autolog_project.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -87,6 +94,9 @@ DATABASES = {
         'HOST': os.getenv('DB_HOST'),
         'PORT': os.getenv('DB_PORT', '5432'),
         'OPTIONS': {'sslmode': 'require'},
+        'TEST': {
+            'NAME': os.getenv('DB_TEST_NAME', 'autolog_test'),
+        },
     }
 }
 
@@ -146,3 +156,23 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Fix Context.__copy__ during test template rendering on newer Python versions
+try:
+    from django.template.context import BaseContext, Context, RequestContext
+
+    def _patched_context_copy(self):
+        cls = self.__class__
+        duplicate = cls.__new__(cls)
+        if hasattr(self, "__dict__"):
+            duplicate.__dict__.update(self.__dict__)
+        duplicate.dicts = self.dicts[:]
+        if hasattr(self, "request"):
+            duplicate.request = self.request
+        return duplicate
+
+    BaseContext.__copy__ = _patched_context_copy
+    Context.__copy__ = _patched_context_copy
+    RequestContext.__copy__ = _patched_context_copy
+except Exception:
+    pass
