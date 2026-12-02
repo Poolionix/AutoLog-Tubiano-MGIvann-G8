@@ -4,6 +4,10 @@ from django.db import models
 from django.utils import timezone
 
 
+def max_vehicle_year():
+    return timezone.now().year + 1
+
+
 class Vehicle(models.Model):
     VEHICLE_TYPE_CHOICES = [
         ("motorcycle", "Motorcycle"),
@@ -36,11 +40,12 @@ class Vehicle(models.Model):
     year = models.PositiveIntegerField(
         validators=[
             MinValueValidator(1950),
-            MaxValueValidator(timezone.now().year + 1),
+            MaxValueValidator(max_vehicle_year),
         ]
     )
     current_odometer = models.PositiveIntegerField(
         default=0,
+        validators=[MinValueValidator(0)],
         help_text="Odometer reading in kilometers (km)",
     )
     status = models.CharField(
