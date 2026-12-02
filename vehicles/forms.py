@@ -50,6 +50,18 @@ class VehicleForm(forms.ModelForm):
             raise forms.ValidationError("A vehicle with this plate number already exists.")
         return plate
 
+    def clean_make(self):
+        make = (self.cleaned_data.get("make") or "").strip()
+        if not make:
+            raise forms.ValidationError("Vehicle make cannot be blank.")
+        return make
+
+    def clean_model_name(self):
+        model_name = (self.cleaned_data.get("model_name") or "").strip()
+        if not model_name:
+            raise forms.ValidationError("Vehicle model cannot be blank.")
+        return model_name
+
     def clean_year(self):
         year = self.cleaned_data.get("year")
         max_year = timezone.now().year + 1
@@ -61,4 +73,8 @@ class VehicleForm(forms.ModelForm):
         odo = self.cleaned_data.get("current_odometer")
         if odo is None or odo < 0:
             raise forms.ValidationError("Odometer reading cannot be negative.")
+        if self.instance and self.instance.pk and odo < self.instance.current_odometer:
+            raise forms.ValidationError(
+                f"Odometer reading cannot be lower than the current reading ({self.instance.current_odometer} km)."
+            )
         return odo
