@@ -2,6 +2,17 @@
 {% block title %}System Administrator Dashboard{% endblock %}
 
 {% block content %}
+{% if messages %}
+<div class="mb-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
 <div class="row mb-4">
     <div class="col-12">
         <div class="p-4 bg-dark text-white rounded-3 shadow-sm">
@@ -23,6 +34,7 @@
                         <th>Role</th>
                         <th>Contact Number</th>
                         <th>Date Joined</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -37,6 +49,16 @@
                         </td>
                         <td>{{ u.contact_number|default:"N/A" }}</td>
                         <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                        <td>
+                            {% if u.pk != request.user.pk %}
+                            <form method="post" action="{% url 'delete_user' u.pk %}" class="d-inline" onsubmit="return confirm('Delete user {{ u.username }}? This cannot be undone.');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted small">Current Admin</span>
+                            {% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
