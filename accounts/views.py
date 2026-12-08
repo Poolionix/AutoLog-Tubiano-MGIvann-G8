@@ -1,9 +1,9 @@
+from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import redirect, render
-
+from django.shortcuts import get_object_or_404, redirect, render
 from .forms import CustomUserCreationForm
 
 User = get_user_model()
@@ -66,3 +66,21 @@ def admin_dashboard_view(request):
 @login_required
 def profile_view(request):
     return render(request, "accounts/profile.html", {"profile_user": request.user})
+
+@login_required
+def delete_user_view(request, user_id):
+    if not _is_admin(request.user):
+        raise PermissionDenied("You do not have permission to delete users.")
+
+    target_user = get_object_or_404(User, pk=user_id)
+    if target_user.pk == request.user.pk:
+        messages.error(request, "You cannot delete the account you are currently logged into.")
+        return redirect("admin_dashboard")
+
+    if request.method == "POST":
+        username = target_user.username
+        target_user.delete()
+        messages.success(request, f"User '{username}' has been deleted.")
+        return redirect("admin_dashboard")
+
+    raise PermissionDenied("Delete requires a POST request.")
