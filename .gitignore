@@ -7,4 +7,5 @@ media/
 .vscode/
 .idea/
 ~$*
-*.docx
+*.docx.DS_Store
+staticfiles/
